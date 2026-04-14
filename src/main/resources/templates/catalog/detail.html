@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Ürün Detayı</title>
+    <meta name="description" th:content="${pageDescription}">
+    <link rel="canonical" th:href="${canonicalUrl}">
+    <meta property="og:type" content="product">
+    <meta property="og:title" th:content="${pageTitle}">
+    <meta property="og:description" th:content="${pageDescription}">
+    <meta property="og:url" th:content="${canonicalUrl}">
+    <meta property="og:site_name" content="Züccaciye Kataloğu">
+    <meta property="og:image" th:if="${ogImage != null}" th:content="${ogImage}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" th:content="${pageTitle}">
+    <meta name="twitter:description" th:content="${pageDescription}">
+    <meta name="twitter:image" th:if="${ogImage != null}" th:content="${ogImage}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="page-shell">
+    <main class="container detail-page">
+        <a class="back-link" th:href="@{/}">Kataloğa dön</a>
+
+        <section class="detail-layout">
+            <div class="detail-gallery">
+                <div class="detail-gallery__empty" th:if="${#lists.isEmpty(product.images)}">
+                    <span>Bu ürün için görsel eklenmedi</span>
+                </div>
+                <img class="detail-gallery__image"
+                     th:each="image : ${product.images}"
+                     th:src="${image.imageUrl}"
+                     th:alt="${product.name}">
+            </div>
+
+            <div class="detail-card">
+                <p class="eyebrow"
+                   th:text="${product.category != null ? product.category.name : 'Genel'}">Kategori</p>
+                <h1 th:text="${product.name}">Ürün adı</h1>
+                <div class="detail-price"
+                     th:text="${#numbers.formatDecimal(product.price, 1, 'POINT', 2, 'COMMA') + ' TL'}">
+                    0,00 TL
+                </div>
+
+                <div class="detail-meta">
+                    <div class="meta-chip">
+                        <span>SKU</span>
+                        <strong th:text="${product.sku}">SKU</strong>
+                    </div>
+                    <div class="meta-chip" th:if="${!#strings.isEmpty(product.brand)}">
+                        <span>Marka</span>
+                        <strong th:text="${product.brand}">Marka</strong>
+                    </div>
+                    <div class="meta-chip" th:if="${!#strings.isEmpty(product.material)}">
+                        <span>Malzeme</span>
+                        <strong th:text="${product.material}">Malzeme</strong>
+                    </div>
+                    <div class="meta-chip" th:if="${!#strings.isEmpty(product.color)}">
+                        <span>Renk</span>
+                        <strong th:text="${product.color}">Renk</strong>
+                    </div>
+                </div>
+
+                <p class="detail-summary"
+                   th:text="${#strings.isEmpty(product.shortDescription) ? 'Kısa açıklama eklenmedi.' : product.shortDescription}">
+                    Kısa açıklama
+                </p>
+
+                <div class="detail-description"
+                     th:text="${#strings.isEmpty(product.longDescription) ? product.shortDescription : product.longDescription}">
+                    Açıklama
+                </div>
+
+                <a class="cta-button" th:href="${whatsappUrl}" target="_blank" rel="noopener noreferrer">
+                    WhatsApp ile bilgi al
+                </a>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel veya CSV Yükle</title>
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="page-shell">
+    <main class="container admin-page">
+        <a class="back-link" th:href="@{/}">Kataloğa dön</a>
+
+        <section class="admin-card">
+            <p class="eyebrow">Yönetim</p>
+            <h1>Excel veya CSV ile ürün yükleme</h1>
+            <p class="admin-text">
+                Aşağıdaki alanları içeren bir Excel veya CSV dosyası yükleyebilirsin:
+                SKU, NAME, PRICE, CATEGORY, BRAND, MATERIAL, COLOR, SHORT_DESCRIPTION, LONG_DESCRIPTION, IMAGES
+            </p>
+            <p class="admin-text">
+                En rahat kullanım için <code>.xlsx</code> önerilir. Yüklediğin ürünler yine otomatik olarak
+                <code>data/catalog-products.csv</code> dosyasına kaydedilir.
+            </p>
+
+            <form method="post" enctype="multipart/form-data" th:action="@{/admin/upload}" class="upload-form">
+                <label class="upload-label" for="csv-file">Excel veya CSV dosyası seç</label>
+                <input id="csv-file" type="file" name="file" accept=".xlsx,.csv" required>
+                <button type="submit">Dosyayı içeri al</button>
+            </form>
+
+            <div class="flash-message flash-message--success" th:if="${message}" th:text="${message}"></div>
+            <div class="flash-message flash-message--error" th:if="${error}" th:text="${error}"></div>
+
+            <div class="admin-help">
+                <h2>Notlar</h2>
+                <p><code>IMAGES</code> alanında birden fazla görsel URL'sini tek hücre içinde virgülle ayırmalısın.</p>
+                <p>Excel kullanıyorsan en kolayı hazır şablonu indirip onu doldurmak.</p>
+                <div class="action-links">
+                    <a class="primary-link" th:href="@{/admin/template.xlsx}">Excel şablonu indir</a>
+                    <a class="primary-link" th:href="@{/samples/products-template.xlsx}" download>Sabit örnek Excel indir</a>
+                    <a class="primary-link" th:href="@{/admin/export.xlsx}">Mevcut ürünleri Excel indir</a>
+                    <a class="primary-link" th:href="@{/samples/products-template.csv}" download>CSV şablonu indir</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-card">
+            <p class="eyebrow">Görseller</p>
+            <h1>Ürün fotoğrafı yükleme</h1>
+            <p class="admin-text">
+                Buradan fotoğraf yüklediğinde dosyalar yerelde saklanır ve sana kullanıma hazır görsel yolları verilir.
+            </p>
+            <p class="admin-text">
+                İstersen SKU gir. Böylece görseller o ürün için ayrı klasörde tutulur.
+            </p>
+
+            <form method="post" enctype="multipart/form-data" th:action="@{/admin/upload-images}" class="upload-form">
+                <label class="upload-label" for="image-sku">SKU</label>
+                <input id="image-sku" type="text" name="sku" placeholder="Örn: BRD-001" th:value="${uploadedImageSku}">
+
+                <label class="upload-label" for="image-files">Ürün görselleri</label>
+                <input id="image-files" type="file" name="images" accept=".jpg,.jpeg,.png,.webp,.gif,image/*" multiple required>
+                <button type="submit">Görselleri yükle</button>
+            </form>
+
+            <div class="flash-message flash-message--success" th:if="${imageMessage}" th:text="${imageMessage}"></div>
+            <div class="flash-message flash-message--error" th:if="${imageError}" th:text="${imageError}"></div>
+
+            <div class="image-result" th:if="${uploadedImagePathsValue}">
+                <h2>Kopyalanacak IMAGES değeri</h2>
+                <textarea class="image-result__textarea" rows="4" readonly th:text="${uploadedImagePathsValue}"></textarea>
+                <p class="admin-text">
+                    Bu değeri Excel veya CSV dosyandaki <code>IMAGES</code> sütununa tek hücre olarak yapıştırabilirsin.
+                </p>
+
+                <div class="image-result__grid">
+                    <div class="image-result__card" th:each="imagePath : ${uploadedImagePaths}">
+                        <img class="image-result__preview" th:src="${imagePath}" alt="Yüklenen ürün görseli">
+                        <code class="image-result__path" th:text="${imagePath}"></code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-help">
+                <h2>Nereye kaydoluyor?</h2>
+                <p>Yüklenen dosyalar varsayılan olarak <code>data/uploads/products</code> klasörüne kaydolur.</p>
+                <p>Tarayıcıdan erişim yolu ise <code>/uploads/products/...</code> şeklindedir.</p>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

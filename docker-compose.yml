@@ -1,0 +1,56 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: catalog-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_turkish_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: catalog_db
+      MYSQL_USER: catalog_user
+      MYSQL_PASSWORD: change-me
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d
+
+  adminer:
+    image: adminer:4
+    container_name: catalog-adminer
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+
+  catalog-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: catalog-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod,mysql
+      CATALOG_DB_URL: jdbc:mysql://mysql:3306/catalog_db?useSSL=false&serverTimezone=Europe/Istanbul&allowPublicKeyRetrieval=true
+      CATALOG_DB_USERNAME: catalog_user
+      CATALOG_DB_PASSWORD: change-me
+      CATALOG_BASE_URL: http://localhost:8080
+      CATALOG_WHATSAPP_NUMBER: 905000000000
+      CATALOG_SEED_DEMO_DATA: "false"
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql_data:

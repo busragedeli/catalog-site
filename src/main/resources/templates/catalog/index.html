@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Züccaciye Kataloğu</title>
+    <meta name="description" th:content="${pageDescription}">
+    <link rel="canonical" th:href="${canonicalUrl}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" th:content="${pageTitle}">
+    <meta property="og:description" th:content="${pageDescription}">
+    <meta property="og:url" th:content="${canonicalUrl}">
+    <meta property="og:site_name" content="Züccaciye Kataloğu">
+    <meta property="og:image" th:if="${ogImage != null}" th:content="${ogImage}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" th:content="${pageTitle}">
+    <meta name="twitter:description" th:content="${pageDescription}">
+    <meta name="twitter:image" th:if="${ogImage != null}" th:content="${ogImage}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="page-shell">
+    <header class="hero">
+        <div class="container hero__inner">
+            <div class="hero__content">
+                <p class="eyebrow">Zarif Sunum Koleksiyonu</p>
+                <h1>Mutfak, masa ve servis ürünlerini tek katalogda topla.</h1>
+                <p class="hero__text">
+                    Züccaciye ürünlerini sade bir yönetim ekranı ile yükle, müşterine hızlıca sun.
+                </p>
+            </div>
+            <div class="hero__panel">
+                <span class="hero__panel-label">Katalogta</span>
+                <strong th:text="${products.size()} + ' ürün'">0 ürün</strong>
+                <a class="hero__panel-link" th:href="@{/admin/upload}">CSV ile ürün yükle</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="search-panel">
+            <form method="get" th:action="@{/}" class="search-form">
+                <label class="visually-hidden" for="search-input">Ürün ara</label>
+                <input id="search-input" type="search" name="q" th:value="${query}"
+                       placeholder="Ürün adı, SKU, marka veya kategori ara">
+                <button type="submit">Ara</button>
+            </form>
+            <p class="search-hint" th:if="${query != ''}">
+                <span th:text="${query}"></span> için sonuçlar listeleniyor.
+            </p>
+            <p class="search-hint" th:if="${query == ''}">
+                Ürün kartından detay sayfasına geçebilir, admin bölümünden CSV yükleyebilirsin.
+            </p>
+        </section>
+
+        <section class="empty-state" th:if="${#lists.isEmpty(products)}">
+            <h2>Sonuç bulunamadı</h2>
+            <p>Farklı bir anahtar kelime deneyebilir veya yeni ürünleri CSV ile ekleyebilirsin.</p>
+            <a class="primary-link" th:href="@{/admin/upload}">Admin yükleme ekranı</a>
+        </section>
+
+        <section class="product-grid" th:unless="${#lists.isEmpty(products)}">
+            <article class="product-card" th:each="product : ${products}">
+                <a class="product-card__link" th:href="@{/product/{sku}(sku=${product.sku})}">
+                    <div class="product-card__media product-card__media--empty"
+                         th:if="${#lists.isEmpty(product.images)}">
+                        <span>Görsel yok</span>
+                    </div>
+                    <img class="product-card__media"
+                         th:unless="${#lists.isEmpty(product.images)}"
+                         th:src="${product.images[0].imageUrl}"
+                         th:alt="${product.name}">
+                    <div class="product-card__body">
+                        <p class="product-card__category"
+                           th:text="${product.category != null ? product.category.name : 'Genel'}">Kategori</p>
+                        <h2 th:text="${product.name}">Ürün adı</h2>
+                        <p class="product-card__desc"
+                           th:text="${#strings.isEmpty(product.shortDescription) ? 'Kısa açıklama eklenmedi.' : product.shortDescription}">
+                            Açıklama
+                        </p>
+                        <div class="product-card__footer">
+                            <span class="price"
+                                  th:text="${#numbers.formatDecimal(product.price, 1, 'POINT', 2, 'COMMA') + ' TL'}">
+                                0,00 TL
+                            </span>
+                            <span class="sku" th:text="${product.sku}">SKU</span>
+                        </div>
+                    </div>
+                </a>
+            </article>
+        </section>
+    </main>
+</div>
+</body>
+</html>
